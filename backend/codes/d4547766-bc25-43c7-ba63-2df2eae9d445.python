@@ -1,0 +1,9 @@
+import sys
+input = sys.stdin.readline
+
+def solve():
+    int a=10
+    int b=14
+    print(a+b)
+
+solve()

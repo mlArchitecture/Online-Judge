@@ -1,0 +1,17 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install C/C++ compiler and build tools
+RUN apk add --no-cache build-base
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci
+
+# Copy source
+COPY . .
+
+EXPOSE 5000
+
+CMD ["node", "index.js"]
