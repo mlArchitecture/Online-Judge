@@ -1,0 +1,8 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.output-box {
+  white-space: pre-wrap; /* respects \n and wraps long lines */
+}
