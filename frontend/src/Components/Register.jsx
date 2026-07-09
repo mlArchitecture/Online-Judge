@@ -163,6 +163,19 @@ function Register() {
                 required
               />
             </div>
+            <p style={{display: !isFormValid ? "block" : "none", color: "red"}}>
+              password should contain at least 8 characters, including uppercase, lowercase, and a number
+            </p>
+            <p className={styles.termsText}>
+              By registering, you agree to our{" "}
+              <a href="/terms" className={styles.termsLink} target="_blank" rel="noopener noreferrer">
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a href="/privacy" className={styles.termsLink} target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </a>
+            </p>
 
             <button type="submit" className={styles.primaryBtn} disabled={!isFormValid}>
               Register & Send OTP
