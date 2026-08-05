@@ -14,9 +14,21 @@ if(!fs.existsSync(dirCodes)){
 
 const generateFile=(language,code)=>{
     const uniqueId=uuidv4();
-    const filePath=path.join(dirCodes, `${uniqueId}.${language}`);
-    fs.writeFileSync(filePath, code);
-    return filePath;
+    if(language==='python'){
+        const filePath=path.join(dirCodes, `${uniqueId}.py`);
+        fs.writeFileSync(filePath, code);
+        return filePath;
+    }
+    if(language==='java'){
+        const filePath=path.join(dirCodes, `Main.java`);
+        fs.writeFileSync(filePath, code);
+        return filePath;
+    }
+    if(language==='cpp'){
+        const filePath=path.join(dirCodes, `${uniqueId}.cpp`);
+        fs.writeFileSync(filePath, code);
+        return filePath;
+    }
 }
 
 export default generateFile;

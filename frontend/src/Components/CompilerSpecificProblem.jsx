@@ -5,6 +5,7 @@ import styles from "./CompilerSpecificProblem.module.css";
 import CodeEditor from "../utils/Editor";
 import axios from "axios";
 import ReactMarkdown from 'react-markdown';
+import { useAuth } from "../Context/userContext.jsx";
 
 const api = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
 const PROBLEM = {
@@ -299,7 +300,9 @@ export default function CompilerSpecificProblem() {
   const problem = location.state?.newProblem || PROBLEM;
   const [stdin, setStdin] = useState(problem.examples[0]?.input || "");
   console.log(problem);
-
+  
+  const { user } = useAuth();
+  
   // Resizable panel state
   const [leftWidth, setLeftWidth] = useState(40); // percent
   const [ioHeight, setIoHeight] = useState(30); // percent of right panel
@@ -401,6 +404,7 @@ export default function CompilerSpecificProblem() {
     setOutput("");
     setVerdict(null);
     try {
+      console.log(api);
       const response = await axios.post(`${api}/problem/submit`, {
         language,
         code,

@@ -3,6 +3,8 @@ import axios from 'axios';
 
 axios.defaults.withCredentials = true;
 
+const api = import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
@@ -15,7 +17,7 @@ export function AuthProvider({ children }) {
     const checkAuth = async () => {
       try {
         setLoading(true);
-        const res = await axios.get("http://localhost:5000/userAuth/me", {
+        const res = await axios.get(`${api}/userAuth/me`, {
           withCredentials: true, // ← sends the cookie automatically
         });
         setIsLoggedIn(true);
@@ -36,7 +38,7 @@ export function AuthProvider({ children }) {
   
   const logout = async () => {
     try{
-      await axios.post("http://localhost:5000/userAuth/logout", {}, {
+      await axios.post(`${api}/userAuth/logout`, {}, {
         withCredentials: true
       });
 

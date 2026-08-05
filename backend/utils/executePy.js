@@ -2,15 +2,19 @@ import { spawn } from "child_process";
 
 const executePython = (filepath, stdin) => {
     return new Promise((resolve, reject) => {
-        const process = spawn('python3', [filepath], { stdio: ['pipe', 'pipe', 'pipe'] });
+        const isWin = process.platform === 'win32';
+        const cmd = isWin ? 'py' : 'python3';
+        const args = isWin ? ['-3', filepath] : [filepath];
+
+        const proc = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] });
 
         let stdout = '';
         let stderr = '';
 
-        process.stdout.on('data', (data) => { stdout += data.toString(); });
-        process.stderr.on('data', (data) => { stderr += data.toString(); });
+        proc.stdout.on('data', (data) => { stdout += data.toString(); });
+        proc.stderr.on('data', (data) => { stderr += data.toString(); });
 
-        process.on('close', (code) => {
+        proc.on('close', (code) => {
             if (code !== 0) {
                 reject({ error: new Error(`Exited with code ${code}`), stderr });
                 return;
@@ -18,10 +22,10 @@ const executePython = (filepath, stdin) => {
             resolve(stdout);
         });
 
-        process.on('error', (err) => { reject({ error: err, stderr }); });
+        proc.on('error', (err) => { reject({ error: err, stderr }); });
 
-        if (stdin) process.stdin.write(stdin);
-        process.stdin.end();
+        if (stdin) proc.stdin.write(stdin);
+        proc.stdin.end();
     });
 };
 

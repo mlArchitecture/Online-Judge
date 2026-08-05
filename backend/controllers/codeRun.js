@@ -19,6 +19,7 @@ const runController = async (req, res) => {
     
     try {
         const filePath = generateFile(language, code);
+        console.log(filePath);
         let stdout;
         const start = process.hrtime.bigint();
 

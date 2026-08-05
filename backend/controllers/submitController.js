@@ -15,8 +15,8 @@ if (!fs.existsSync(dirCodes)) {
 }
 
 const submitController = async (req, res) => {
-    const { language, code, problemId } = req.body;
-
+    const { user_id, language, code, problemId } = req.body;
+    console.log(language, code, problemId);
     try {
         const problem = await Problem.findById(problemId).select('+hiddenTestCases');
         
@@ -29,9 +29,9 @@ const submitController = async (req, res) => {
         let result;
 
         if (language === 'python') {
-            result = await executePythonSubmit(filePath, problem.hiddenTestCases, problem.timeLimit);
+            result = await executePythonSubmit(user_id, filePath, problem.hiddenTestCases, problem.timeLimit);
         } else if (language === 'cpp') {
-            result = await executeCPPSubmit(filePath, code, problem.hiddenTestCases, problem.timeLimit);
+            result = await executeCPPSubmit(user_id, filePath, code, problem.hiddenTestCases, problem.timeLimit);
         } else {
             return res.status(400).json({ error: `Unsupported language: ${language}` });
         }

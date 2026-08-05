@@ -1,34 +1,52 @@
 import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
 
 const runWithInput = (filepath, stdin, timeLimit) => {
     return new Promise((resolve, reject) => {
-        const proc = spawn('python3', [filepath], { stdio: ['pipe', 'pipe', 'pipe'] });
+        const isWin = process.platform === 'win32';
+        const cmd = isWin ? 'py' : 'python3';
+        const args = isWin ? ['-3', filepath] : [filepath];
+
+        const proc = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] });
 
         let stdout = '';
         let stderr = '';
+        let settled = false;
         let timedOut = false;
 
         const timer = setTimeout(() => {
             timedOut = true;
             proc.kill('SIGKILL');
-            reject({ verdict: 'TLE', stderr: 'Time limit exceeded' });
         }, timeLimit);
 
-        proc.stdout.on('data', (data) => { stdout += data.toString(); });
-        proc.stderr.on('data', (data) => { stderr += data.toString(); });
+        proc.stdout.on('data', (data) => {
+            stdout += data.toString();
+        });
+
+        proc.stderr.on('data', (data) => {
+            stderr += data.toString();
+        });
 
         proc.on('close', (code) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
-            if (timedOut) return;
+
+            if (timedOut) {
+                reject({ verdict: 'TLE', stderr: 'Time limit exceeded' });
+                return;
+            }
+
             if (code !== 0) {
                 reject({ verdict: 'RE', stderr });
                 return;
             }
+
             resolve(stdout);
         });
 
         proc.on('error', (err) => {
+            if (settled) return;
+            settled = true;
             clearTimeout(timer);
             reject({ verdict: 'RE', stderr: err.message });
         });
@@ -38,7 +56,7 @@ const runWithInput = (filepath, stdin, timeLimit) => {
     });
 };
 
-const executePythonSubmit = async (filepath, hiddenTestCases, timeLimit = 3000) => {
+const executePythonSubmit = async (user_id,filepath, hiddenTestCases, timeLimit = 3000) => {
     const results = [];
     let passed = 0;
 
@@ -57,6 +75,16 @@ const executePythonSubmit = async (filepath, hiddenTestCases, timeLimit = 3000) 
                 verdict: isCorrect ? 'AC' : 'WA',
             });
 
+            if (!isCorrect) {
+                return {
+                    verdict: 'WA',
+                    passed,
+                    total: hiddenTestCases.length,
+                    error: '',
+                    results,
+                };
+            }
+
         } catch (err) {
             results.push({
                 tc: i + 1,
@@ -73,7 +101,7 @@ const executePythonSubmit = async (filepath, hiddenTestCases, timeLimit = 3000) 
             };
         }
     }
-
+    if(passed === hiddenTestCases.length)
     return {
         verdict: passed === hiddenTestCases.length ? 'AC' : 'WA',
         passed,
